@@ -266,13 +266,12 @@ fn last_set_bit_position(mask: &BooleanBuffer) -> Option<usize> {
     if remainder != 0 {
         return Some(chunks.chunk_len() * 64 + 63 - remainder.leading_zeros() as usize);
     }
-    for i in (0..chunks.chunk_len()).rev() {
-        let word = chunks.chunk(i);
-        if word != 0 {
-            return Some(i * 64 + 63 - word.leading_zeros() as usize);
-        }
-    }
-    None
+    chunks
+        .iter()
+        .enumerate()
+        .filter(|(_, word)| *word != 0)
+        .last()
+        .map(|(i, word)| i * 64 + 63 - word.leading_zeros() as usize)
 }
 
 /// Trims trailing unset bits from a mask-backed selection.

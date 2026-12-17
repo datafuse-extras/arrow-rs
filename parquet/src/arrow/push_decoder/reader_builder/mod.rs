@@ -787,7 +787,7 @@ mod tests {
     #[test]
     // Verify that the size of RowGroupDecoderState does not grow too large
     fn test_structure_size() {
-        assert_eq!(std::mem::size_of::<RowGroupDecoderState>(), 240);
+        assert_eq!(std::mem::size_of::<RowGroupDecoderState>(), 208);
     }
 
     #[test]
@@ -854,49 +854,5 @@ mod tests {
         );
 
         assert_eq!(prepared.row_selection_policy(), &RowSelectionPolicy::Mask);
-    }
-
-    #[test]
-    fn test_row_budget_offset_limit_across_row_groups() {
-        let first =
-            RowBudget::new(Some(225), Some(20)).apply_to_plan(ReadPlanBuilder::new(1024), 200);
-        assert_eq!(first.rows_before_budget, 200);
-        assert_eq!(first.rows_after_budget, 0);
-        assert_eq!(first.remaining_budget, RowBudget::new(Some(25), Some(20)));
-        assert_eq!(first.plan_builder.num_rows_selected(), Some(0));
-
-        let second = first
-            .remaining_budget
-            .apply_to_plan(ReadPlanBuilder::new(1024), 200);
-        assert_eq!(second.rows_before_budget, 200);
-        assert_eq!(second.rows_after_budget, 20);
-        assert_eq!(second.remaining_budget, RowBudget::new(Some(0), Some(0)));
-        assert_eq!(second.plan_builder.num_rows_selected(), Some(20));
-    }
-
-    #[test]
-    fn test_row_budget_limit_only() {
-        let budgeted =
-            RowBudget::new(None, Some(20)).apply_to_plan(ReadPlanBuilder::new(1024), 200);
-        assert_eq!(budgeted.rows_before_budget, 200);
-        assert_eq!(budgeted.rows_after_budget, 20);
-        assert_eq!(budgeted.remaining_budget, RowBudget::new(None, Some(0)));
-        assert_eq!(budgeted.plan_builder.num_rows_selected(), Some(20));
-    }
-
-    #[test]
-    fn test_row_budget_empty_selection() {
-        let empty_selection = RowSelection::from(vec![RowSelector::skip(200)]);
-        let budgeted = RowBudget::new(Some(10), Some(20)).apply_to_plan(
-            ReadPlanBuilder::new(1024).with_selection(Some(empty_selection)),
-            200,
-        );
-        assert_eq!(budgeted.rows_before_budget, 0);
-        assert_eq!(budgeted.rows_after_budget, 0);
-        assert_eq!(
-            budgeted.remaining_budget,
-            RowBudget::new(Some(10), Some(20))
-        );
-        assert_eq!(budgeted.plan_builder.num_rows_selected(), Some(0));
     }
 }

@@ -399,7 +399,11 @@ mod tests {
         let loaded = loaded.map(Arc::new);
         let selection = RowSelection::from_boolean_buffer(mask).trim();
         let RowSelectionCursor::Mask(mut cursor) =
-            RowSelectionStrategy::Mask.build_cursor(selection, loaded.clone())
+            crate::arrow::arrow_reader::read_plan::build_cursor(
+                selection,
+                RowSelectionStrategy::Mask,
+                loaded.clone(),
+            )
         else {
             unreachable!()
         };
@@ -443,7 +447,7 @@ mod tests {
 
     #[test]
     fn test_mask_chunks_word_boundaries_and_offsets() {
-        use rand::{RngExt, SeedableRng, rngs::StdRng};
+        use rand::{Rng, SeedableRng, rngs::StdRng};
 
         for len in [0, 1, 7, 8, 63, 64, 65, 127, 128, 129, 511, 2049] {
             for offset in [0, 1, 3, 7, 8, 31, 63, 64, 65] {

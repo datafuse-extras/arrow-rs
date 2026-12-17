@@ -1058,12 +1058,7 @@ async fn test_mask_word_scan_across_unaligned_loaded_pages() {
                 )
                 .await
                 .unwrap();
-                let pages = builder
-                    .metadata()
-                    .page_index()
-                    .unwrap()
-                    .page_locations(0, 0)
-                    .unwrap();
+                let pages = builder.metadata().offset_index().unwrap()[0][0].page_locations();
                 assert_eq!(
                     pages
                         .iter()
